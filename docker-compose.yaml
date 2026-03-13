@@ -1,0 +1,18 @@
+x-fso-common:
+  &fso-env-common
+    POSTGRES_USER: ${POSTGRES_USER:-fso}
+    POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fso}
+    POSTGRES_DB: ${POSTGRES_DB:-fso}
+    POSTGRES_PORT: ${POSTGRES_PORT:-5432}
+
+services:
+  postgres:
+    image: postgres:16
+    volumes:
+      - fso-db-persist:/var/lib/postgresql/data
+    ports:
+      - ${POSTGRES_PORT:-5432}:${POSTGRES_PORT:-5432}
+    environment: *fso-env-common
+
+volumes:
+  fso-db-persist:
