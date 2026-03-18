@@ -2,6 +2,7 @@ require('dotenv').config()
 const { Sequelize, QueryTypes, Model, DataTypes } = require('sequelize')
 const express = require('express')
 const app = express()
+app.use(express.json())    
 
 const sequelize = new Sequelize(
     process.env.POSTGRES_DB, process.env.POSTGRES_USER, process.env.POSTGRES_PASSWORD,
@@ -40,19 +41,46 @@ Blog.init({
     modelName: 'blog'
 })
 
-
-const main = async () => {
+app.get('/api/blogs', async (req, res) => {
     try {
         // await sequelize.authenticate()
         // const blogs = await sequelize.query("SELECT * FROM blogs", { type: QueryTypes.SELECT })
         // console.log(blogs)
         const blogs = await Blog.findAll()
-        console.log(blogs)
+        res.json(blogs)
     } catch (e) {
         console.log(`Nope: ${e}`)
-    } finally {
-        await sequelize.close()
-    }
-}
+    } 
+})
 
-main()
+app.post('/api/blogs', async (req, res) => {
+    try {
+        const blog = await Blog.create({
+            author: req.body.author,
+            url: req.body.url,
+            title: req.body.title,
+            likes: req.body.likes
+        })
+        res.json(blog)
+    } catch (e) {
+        console.log(`POST error: ${e}`)
+    }
+})
+
+app.delete('/api/blogs/:id', async (req, res) => {
+    try {
+        const id = req.params.id
+        await Blog.destroy({
+            where: {
+                id: id
+            }
+        })  
+        res.status(204).end()
+    } catch (e) {
+        console.log(`Nope: ${e}`)
+    }
+})
+
+app.listen(3000, () => {
+    console.log('Server running on port 3000')
+})
