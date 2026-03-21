@@ -17,8 +17,8 @@ likes INTEGER DEFAULT 0
 INSERT INTO blogs
 (author, url, title)
 VALUES
-('The Nameless', 'http://localhost:53', 'Please Resolve My Name'),
-('A Wandering Soul', 'http://localhost:67', 'Give Me My Address');
+('The Nameless', 'http://local_host:53', 'Please Resolve My Name'),
+('A Wandering Soul', 'http://local_host:67', 'Give Me My Address');
 
 -- check
 SELECT * FROM blogs;

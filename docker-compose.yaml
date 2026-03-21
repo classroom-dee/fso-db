@@ -11,7 +11,7 @@ services:
     volumes:
       - fso-db-persist:/var/lib/postgresql/data
     ports:
-      - ${POSTGRES_PORT:-5432}:${POSTGRES_PORT:-5432}
+      - ${POSTGRES_PORT:-5432}:5432
     environment: *fso-env-common
 
 volumes:
