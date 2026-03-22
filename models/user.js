@@ -1,4 +1,4 @@
-const { Model, DataTypes } = require('sequelize')
+const { Model, DataTypes,  } = require('sequelize')
 
 const { sequelize } = require('../util/db')
 
@@ -13,7 +13,11 @@ User.init({
   username: {
     type: DataTypes.STRING,
     unique: true,
-    allowNull: false
+    allowNull: false,
+    validate: {
+      // is: /^[^\s@]+@[^\s@]+\.[^\s@]+$/i,
+      isEmail: true
+    }
   },
   name: {
     type: DataTypes.STRING,

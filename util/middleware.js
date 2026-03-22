@@ -1,9 +1,19 @@
 const jwt = require('jsonwebtoken')
+const { ValidationError, UniqueConstraintError, DatabaseError } = require('sequelize')
 const { SECRET } = require('./config')
 
 const errorHandler = async (error, req, res, next) => {
     // console.log(`Error Handler: ${error.message}`)
-    next(error)
+    if (error instanceof ValidationError || error instanceof UniqueConstraintError) {
+        return res.status(422).json({ "message": error.message })
+    }
+    
+    if (error instanceof DatabaseError) {
+        return res.status(500).json({ "message": error.message })
+    } 
+    
+    // default -- for now
+    return res.status(500).json({ "message": error.message })
 }
 
 const tokenExtractor = async (req, res, next) => {

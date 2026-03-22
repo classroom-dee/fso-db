@@ -15,7 +15,7 @@ router.get('/', async (req, res) => {
   res.json(users)
 })
 
-router.post('/', async (req, res) => {
+router.post('/', async (req, res, next) => {
   try {
     const hashed = {
       username: req.body.username,
@@ -25,7 +25,8 @@ router.post('/', async (req, res) => {
     const user = await User.create(hashed)
     res.json(user)
   } catch(error) {
-    return res.status(400).json({ error })
+    // console.log(`CHECKING ERROR NAME: ${error.name}, ${error.constructor.name}`)
+    next(error)
   }
 })
 
