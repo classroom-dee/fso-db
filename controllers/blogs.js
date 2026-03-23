@@ -1,5 +1,4 @@
 const router = require('express').Router()
-const { tokenExtractor } = require('../util/middleware')
 const { Blog, User } = require('../models')
 
 const blogFinder = async (req, res, next) => {
@@ -45,10 +44,14 @@ router.get('/:id', blogFinder, async (req, res) => {
 })
 
 router.delete('/:id', blogFinder, async (req, res) => {
-  const blog = await Blog.findByPk(req.params.id)
-  if (blog) {
-    await blog.destroy()
+  const user = await User.findByPk(req.decodedToken.id)
+  const [blog] = await user.getBlogs({
+    where: { id: req.params.id }
+  })
+  if (!blog) {
+    return res.status(404).json({ error: 'blog not found'})
   }
+  await blog.destroy()
   res.status(204).end()
 })
 
