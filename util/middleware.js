@@ -17,6 +17,10 @@ const errorHandler = async (error, req, res, next) => {
 }
 
 const tokenExtractor = async (req, res, next) => {
+    // but i think the better pattern would be to only apply the middleware to those routers that need it
+    if (req.method === 'GET') {
+        return next()
+    }
     const authorization = req.get('authorization')
     if (authorization && authorization.toLowerCase().startsWith('bearer ')) {
         try {
