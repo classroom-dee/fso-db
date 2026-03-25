@@ -1,29 +1,52 @@
 const router = require('express').Router()
+const { Op } = require('sequelize')
 const { Blog, User } = require('../models')
 
 const blogFinder = async (req, res, next) => {
-    req.blog = await Blog.findByPk(req.params.id)
-    if (!req.blog) {
+  try {
+    const blog = await Blog.findByPk(req.params.id)
+    if (!blog) {
         return res.status(404).end()
+      }
+      req.blog = blog
+      next()
+    } catch (err) {
+      next(err)
     }
+  }
+  
+const blogFilter = async (req, res, next) => {
+  try{
+    const keyword = req.query.search
+    // iLike for case insensitive filter
+    const blogs = await Blog.findAll({
+      where: keyword
+        ? { title: { [Op.like]: `%${keyword}%` } }
+        : {},
+      attributes: { exclude: ['userId'] },
+      include: {
+        model: User,
+        attributes: ['name']
+      }
+    })
+    req.blogs = blogs
     next()
+  } catch (err) {
+    return next(err)
+  }
 }
 
 
-router.get('/', async (req, res) => {
-  const blogs = await Blog.findAll({
-    attributes: { exclude: ['userId'] },
-    include: {
-      model: User,
-      attributes: ['name']
-    }
-  })
-  res.json(blogs)
+router.get('/', blogFilter, async (req, res) => {
+  res.json(req.blogs)
 })
 
 router.post('/', async (req, res, next) => {
   try {
     const user = await User.findByPk(req.decodedToken.id)
+    if (!user) {
+      return res.status(401).json({ message: "No hacking 😭" })
+    }
     const blog = await Blog.create({
         ...req.body,
         userId: user.id,
@@ -35,14 +58,10 @@ router.post('/', async (req, res, next) => {
 })
 
 router.get('/:id', blogFinder, async (req, res) => {
-  const blog = await Blog.findByPk(req.params.id)
-  if (blog) {
-    res.json(blog)
-  } else {
-    res.status(404).end()
-  }
+  res.json(req.blog)
 })
 
+// that's weird
 router.delete('/:id', blogFinder, async (req, res) => {
   const user = await User.findByPk(req.decodedToken.id)
   const [blog] = await user.getBlogs({
@@ -57,11 +76,7 @@ router.delete('/:id', blogFinder, async (req, res) => {
 
 
 router.put('/:id', blogFinder, async (req, res, next) => {
-  const blog = await Blog.findByPk(req.params.id)
-  if (!blog) {
-    res.status(404)
-    return
-  }
+  const blog = req.blog
   try {
     blog.likes = req.body.likes
     await blog.save()
