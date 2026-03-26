@@ -19,16 +19,22 @@ const blogFilter = async (req, res, next) => {
   try{
     const keyword = req.query.search
     // iLike for case insensitive filter
-    const blogs = await Blog.findAll({
+    const predicate = {
       where: keyword
-        ? { title: { [Op.like]: `%${keyword}%` } }
-        : {},
+      ? {
+        [Op.or]: [
+          { title: { [Op.like]: `%${keyword}%` } },
+          { author: { [Op.like]: `%${keyword}%` } },
+        ]
+      }
+      : {},
       attributes: { exclude: ['userId'] },
       include: {
         model: User,
         attributes: ['name']
       }
-    })
+    }
+    const blogs = await Blog.findAll(predicate)
     req.blogs = blogs
     next()
   } catch (err) {
