@@ -32,7 +32,10 @@ const blogFilter = async (req, res, next) => {
       include: {
         model: User,
         attributes: ['name']
-      }
+      },
+      order: [
+        ['likes', 'DESC']
+      ]
     }
     const blogs = await Blog.findAll(predicate)
     req.blogs = blogs
