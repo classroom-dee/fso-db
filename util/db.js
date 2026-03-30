@@ -1,9 +1,7 @@
 const Sequelize = require('sequelize')
-const { PG_DB, PG_HOST, PG_PW, PG_USER, PG_PORT } = require('./config')
+const { DATABASE_URL } = require('./config')
 
-const sequelize = new Sequelize(
-  `postgres://${PG_USER}:${PG_PW}@${PG_HOST}:${PG_PORT}/${PG_DB}`
-)
+const sequelize = new Sequelize(DATABASE_URL)
 
 const connectToDatabase = async () => {
   try {
